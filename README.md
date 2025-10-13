@@ -7,17 +7,14 @@ A lightweight Go library for parsing custom `mon` struct tags, designed to map J
 
 ## Features
 
-- 🏷️ **Custom Tag Parsing** - Extract and map `mon` tags from Go structs
-- 🔄 **Nested Struct Support** - Handles deep nesting with customizable separator (e.g., `parent.child`)
-- 📦 **Array/Slice Detection** - Automatically identifies array fields with type information
-- 🔒 **Circular Reference Safe** - Prevents infinite loops in self-referencing structs
-- ⚡ **Zero Dependencies** - Uses only Go standard library
-- 🎯 **Field Order Preservation** - Maintains original struct field order
-- 🚫 **Smart Skipping** - Respects `-` tags and empty tags
-- 🛡️ **Error Handling** - Returns errors instead of panicking
-- 🔧 **Flexible Options** - Customize separator and tag name
-- 🎯 **Helper Methods** - ToMap, Find, Filter operations
-- 📊 **Rich Metadata** - Field names, types, indexes, and options
+- 🏷️ Custom tag parsing with JSON or field name pairing
+- 🔄 Nested struct support with customizable separator
+- 📦 Array/slice detection with type information
+- 🔒 Circular reference safe
+- ⚡ Zero dependencies
+- 🛡️ Error handling (no panics)
+- 🎯 Helper methods (ToMap, Find, Filter)
+- 📊 Rich metadata (field names, types, indexes, options)
 
 ## Installation
 

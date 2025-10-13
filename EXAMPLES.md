@@ -86,6 +86,32 @@ fmt.Println(jsonTags[0].MonValue)  // "Нэр"
 fmt.Println(fieldTags[0].MonValue) // "Нэр"
 ```
 
+## List Only Tag Values
+
+Simple API when you only need the localized values without keys.
+
+```go
+type Employee struct {
+    ID       int    `json:"id" mon:"Дугаар"`
+    Name     string `json:"name" mon:"Нэр"`
+    Position string `json:"position" mon:"Албан тушаал"`
+    Salary   int    `json:"salary" mon:"Цалин"`
+}
+
+// Get only the values
+values, _ := montag.ListMonTags(Employee{})
+// values = ["Дугаар", "Нэр", "Албан тушаал", "Цалин"]
+
+// Use directly as CSV headers
+csvHeaders := values
+// ["Дугаар", "Нэр", "Албан тушаал", "Цалин"]
+
+// Or dropdown options
+for i, label := range values {
+    fmt.Printf("Option %d: %s\n", i+1, label)
+}
+```
+
 ## Converting to Map for Quick Lookups
 
 ```go

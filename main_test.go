@@ -422,6 +422,82 @@ func TestParseMonTagsWithOptions(t *testing.T) {
 	})
 }
 
+func TestListMonTags(t *testing.T) {
+	type User struct {
+		Name  string `json:"name" mon:"Нэр"`
+		Email string `json:"email" mon:"Имэйл"`
+		Phone string `json:"phone" mon:"Утас"`
+	}
+
+	t.Run("returns only mon values", func(t *testing.T) {
+		values, err := ListMonTags(User{})
+		if err != nil {
+			t.Fatalf("ListMonTags() error: %v", err)
+		}
+
+		if len(values) != 3 {
+			t.Errorf("Expected 3 values, got %d", len(values))
+		}
+
+		expected := []string{"Нэр", "Имэйл", "Утас"}
+		for i, exp := range expected {
+			if values[i] != exp {
+				t.Errorf("values[%d] = %s, expected %s", i, values[i], exp)
+			}
+		}
+	})
+
+	t.Run("empty struct", func(t *testing.T) {
+		type Empty struct{}
+		values, err := ListMonTags(Empty{})
+		if err != nil {
+			t.Fatalf("ListMonTags() error: %v", err)
+		}
+
+		if len(values) != 0 {
+			t.Errorf("Expected 0 values for empty struct, got %d", len(values))
+		}
+	})
+
+	t.Run("with nested structs", func(t *testing.T) {
+		type Address struct {
+			Street string `json:"street" mon:"гудамж"`
+			City   string `json:"city" mon:"хот"`
+		}
+
+		type Person struct {
+			Name    string  `json:"name" mon:"Нэр"`
+			Address Address `json:"address" mon:"Хаяг"`
+		}
+
+		values, err := ListMonTags(Person{})
+		if err != nil {
+			t.Fatalf("ListMonTags() error: %v", err)
+		}
+
+		if len(values) != 3 {
+			t.Errorf("Expected 3 values, got %d", len(values))
+		}
+
+		// Check that nested values are included
+		if values[0] != "Нэр" {
+			t.Errorf("First value = %s, expected 'Нэр'", values[0])
+		}
+	})
+
+	t.Run("error handling", func(t *testing.T) {
+		_, err := ListMonTags(nil)
+		if err != ErrNilInput {
+			t.Errorf("Expected ErrNilInput, got %v", err)
+		}
+
+		_, err = ListMonTags("not a struct")
+		if err != ErrInvalidInput {
+			t.Errorf("Expected ErrInvalidInput, got %v", err)
+		}
+	})
+}
+
 func TestParseMonTagsWithFieldNames(t *testing.T) {
 	type User struct {
 		FirstName string `json:"first_name" mon:"Нэр"`

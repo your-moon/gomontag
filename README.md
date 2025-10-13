@@ -74,11 +74,26 @@ for _, tag := range tags {
 // Email -> Імейл
 ```
 
+### API 3: List Only Tag Values
+
+```go
+type User struct {
+    Name  string `json:"name" mon:"Нэр"`
+    Email string `json:"email" mon:"Имэйл"`
+    Phone string `json:"phone" mon:"Утас"`
+}
+
+values, _ := montag.ListMonTags(User{})
+// values = ["Нэр", "Имэйл", "Утас"]
+
+// Perfect for CSV headers, dropdown labels, etc.
+```
+
 ## Usage
 
-### Two Ways to Pair Mon Tags
+### Three APIs to Choose From
 
-The library provides **2 APIs** for different use cases:
+The library provides **3 APIs** for different use cases:
 
 **1. `ParseMonTags()`** - Pairs mon tags with JSON keys
 
@@ -91,6 +106,12 @@ The library provides **2 APIs** for different use cases:
 - Always uses Go struct field name as the key
 - Ignores `json` tags completely
 - Best for internal operations, direct struct mapping
+
+**3. `ListMonTags()`** - Returns only tag values
+
+- Simple string slice of mon values
+- No keys, no metadata, just localized values
+- Best for CSV headers, dropdown labels, quick listings
 
 ### Basic Struct
 
@@ -311,6 +332,23 @@ Always uses struct field name as key, ignores `json` tags.
 
 - MonTags collection with helper methods
 - Error if input is invalid
+
+#### ListMonTags
+
+```go
+func ListMonTags(s interface{}) ([]string, error)
+```
+
+**API 3**: Extracts only mon tag values as a simple string slice.
+
+Returns just the localized values without keys or metadata.
+
+**Returns:**
+
+- String slice of mon values in field order
+- Error if input is invalid
+
+**Use case:** CSV headers, dropdown options, quick listings
 
 #### ParseMonTagsWithOptions
 

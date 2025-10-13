@@ -162,6 +162,30 @@ func ParseMonTagsWithFieldNames(s interface{}) (MonTags, error) {
 	return ParseMonTagsWithOptions(s, FieldNameOptions())
 }
 
+// ListMonTags extracts only the mon tag values as a simple string slice.
+// Returns just the localized values without keys or metadata.
+//
+// Example:
+//
+//	type User struct {
+//	    Name  string `json:"name" mon:"Нэр"`
+//	    Email string `json:"email" mon:"Имэйл"`
+//	}
+//	values, err := ListMonTags(User{})
+//	// values = ["Нэр", "Имэйл"]
+func ListMonTags(s interface{}) ([]string, error) {
+	tags, err := ParseMonTags(s)
+	if err != nil {
+		return nil, err
+	}
+
+	values := make([]string, len(tags))
+	for i, tag := range tags {
+		values[i] = tag.MonValue
+	}
+	return values, nil
+}
+
 // ParseMonTagsWithOptions extracts mon tags with custom options.
 //
 // The function processes both value and pointer types, handling nested structs

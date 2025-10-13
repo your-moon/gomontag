@@ -1,3 +1,9 @@
+// Copyright (c) 2025 Tech Partners Asia
+// Licensed under the MIT License. See LICENSE file in the project root for full license information.
+
+// Package montag provides utilities for parsing custom struct tags.
+// It extracts 'mon' tags from Go structs and maps them to JSON keys,
+// enabling multi-language support and custom field mappings.
 package montag
 
 import (
@@ -5,18 +11,33 @@ import (
 	"strings"
 )
 
-// MonTag represents a single mon tag entry with JSON key and Mongolian value
+// MonTag represents a parsed mon tag with its corresponding JSON key.
+// It supports both simple fields and complex types like arrays and nested structs.
 type MonTag struct {
 	JSONKey   string
 	MonValue  string
-	IsArray   bool         // Indicates if this field is an array/slice
-	ArrayType reflect.Type // Type of array elements (if IsArray is true)
+	IsArray   bool
+	ArrayType reflect.Type
 }
 
-// ParseMonTags parses the `mon` tag from a struct using JSON tag as key
-// Returns an ordered slice of MonTag entries in struct field order
-// Only processes fields with explicit mon tags, skipping nested structs without mon tags
-// For nested structs with mon tags, creates hierarchical tags (e.g., "parent.child")
+// ParseMonTags extracts mon tags from a struct and returns them in field order.
+//
+// The function processes both value and pointer types, handling nested structs
+// with hierarchical dot notation (e.g., "parent.child"). Fields without mon tags
+// or marked with "-" are automatically skipped to prevent circular references.
+//
+// Parameters:
+//   - s: A struct or pointer to struct to parse
+//
+// Returns:
+//   - A slice of MonTag entries preserving the original field order
+//
+// Example:
+//
+//	type User struct {
+//	    Name string `json:"name" mon:"Нэр"`
+//	}
+//	tags := ParseMonTags(User{})
 func ParseMonTags(s interface{}) []MonTag {
 	t := reflect.TypeOf(s)
 	v := reflect.ValueOf(s)
@@ -31,7 +52,7 @@ func ParseMonTags(s interface{}) []MonTag {
 	return monTags
 }
 
-// parseStructFields parses struct fields and extracts mon tags
+// parseStructFields recursively traverses struct fields and extracts mon tags.
 func parseStructFields(t reflect.Type, v reflect.Value, jsonPrefix string, monPrefix string, monTags *[]MonTag) {
 	for i := 0; i < t.NumField(); i++ {
 		field := t.Field(i)
@@ -39,27 +60,18 @@ func parseStructFields(t reflect.Type, v reflect.Value, jsonPrefix string, monPr
 		monTag := field.Tag.Get("mon")
 		jsonTag := field.Tag.Get("json")
 
-		// Skip ignored fields
-		if jsonTag == "-" || monTag == "-" {
+		if jsonTag == "-" || monTag == "-" || monTag == "" {
 			continue
 		}
 
-		// Skip fields without mon tags (prevents circular references)
-		if monTag == "" {
-			continue
-		}
-
-		// Extract JSON key
 		jsonKey := extractJSONKey(jsonTag, field.Name)
 		fullJSONKey := buildFullKey(jsonPrefix, jsonKey)
 		fullMonValue := buildFullKey(monPrefix, monTag)
 
 		fieldType := field.Type
 
-		// Check if field is an array or slice
 		if fieldType.Kind() == reflect.Slice || fieldType.Kind() == reflect.Array {
 			elementType := fieldType.Elem()
-			// Handle pointer to element type
 			if elementType.Kind() == reflect.Ptr {
 				elementType = elementType.Elem()
 			}
@@ -73,18 +85,14 @@ func parseStructFields(t reflect.Type, v reflect.Value, jsonPrefix string, monPr
 			continue
 		}
 
-		// Check if field is a pointer
 		if fieldType.Kind() == reflect.Ptr {
 			fieldType = fieldType.Elem()
 		}
 
-		// If the field is a struct, recursively parse its fields
 		if fieldType.Kind() == reflect.Struct {
-			// Recursively parse nested struct with this mon tag as prefix
 			zeroValue := reflect.New(fieldType).Elem()
 			parseStructFields(fieldType, zeroValue, fullJSONKey, fullMonValue, monTags)
 		} else {
-			// Add leaf field
 			*monTags = append(*monTags, MonTag{
 				JSONKey:  fullJSONKey,
 				MonValue: fullMonValue,
@@ -93,20 +101,20 @@ func parseStructFields(t reflect.Type, v reflect.Value, jsonPrefix string, monPr
 	}
 }
 
-// extractJSONKey extracts the JSON key from the json tag
+// extractJSONKey parses the json struct tag and returns the key name.
+// Falls back to the field name if no json tag is present.
 func extractJSONKey(jsonTag, fieldName string) string {
 	if jsonTag == "" {
 		return fieldName
 	}
 
-	// Extract key before comma
 	if idx := strings.Index(jsonTag, ","); idx != -1 {
 		return jsonTag[:idx]
 	}
 	return jsonTag
 }
 
-// buildFullKey constructs the full key path with dot notation
+// buildFullKey creates a dot-notated path from prefix and key.
 func buildFullKey(prefix, key string) string {
 	if prefix == "" {
 		return key

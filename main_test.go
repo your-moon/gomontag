@@ -155,13 +155,15 @@ func TestParseMonTags(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			result := ParseMonTags(tt.input)
+			result, err := ParseMonTags(tt.input)
+			if err != nil {
+				t.Fatalf("ParseMonTags() unexpected error: %v", err)
+			}
 
 			if len(result) != len(tt.expected) {
 				t.Errorf("ParseMonTags() returned %d fields, expected %d", len(result), len(tt.expected))
 			}
 
-			// Check each expected field in order
 			for i, expected := range tt.expected {
 				if i >= len(result) {
 					t.Errorf("ParseMonTags() missing field %s", expected.JSONKey)
@@ -182,30 +184,32 @@ func TestParseMonTags(t *testing.T) {
 
 func TestParseMonTagsEdgeCases(t *testing.T) {
 	t.Run("nil input", func(t *testing.T) {
-		defer func() {
-			if r := recover(); r == nil {
-				t.Error("ParseMonTags() should panic on nil input")
-			}
-		}()
-		ParseMonTags(nil)
+		_, err := ParseMonTags(nil)
+		if err != ErrNilInput {
+			t.Errorf("ParseMonTags() should return ErrNilInput, got %v", err)
+		}
 	})
 
 	t.Run("non-struct input", func(t *testing.T) {
-		defer func() {
-			if r := recover(); r == nil {
-				t.Error("ParseMonTags() should panic on non-struct input")
-			}
-		}()
-		ParseMonTags("not a struct")
+		_, err := ParseMonTags("not a struct")
+		if err != ErrInvalidInput {
+			t.Errorf("ParseMonTags() should return ErrInvalidInput, got %v", err)
+		}
 	})
 
 	t.Run("primitive type", func(t *testing.T) {
-		defer func() {
-			if r := recover(); r == nil {
-				t.Error("ParseMonTags() should panic on primitive type input")
-			}
-		}()
-		ParseMonTags(42)
+		_, err := ParseMonTags(42)
+		if err != ErrInvalidInput {
+			t.Errorf("ParseMonTags() should return ErrInvalidInput, got %v", err)
+		}
+	})
+
+	t.Run("nil pointer", func(t *testing.T) {
+		var nilPtr *TestStruct
+		_, err := ParseMonTags(nilPtr)
+		if err != ErrNilInput {
+			t.Errorf("ParseMonTags() should return ErrNilInput for nil pointer, got %v", err)
+		}
 	})
 }
 
@@ -235,13 +239,15 @@ func TestParseMonTagsSpecialTagValues(t *testing.T) {
 		{JSONKey: "field6", MonValue: "tag_with_underscores"},
 	}
 
-	result := ParseMonTags(input)
+	result, err := ParseMonTags(input)
+	if err != nil {
+		t.Fatalf("ParseMonTags() unexpected error: %v", err)
+	}
 
 	if len(result) != len(expected) {
 		t.Errorf("ParseMonTags() returned %d fields, expected %d", len(result), len(expected))
 	}
 
-	// Check each expected field in order
 	for i, expectedField := range expected {
 		if i >= len(result) {
 			t.Errorf("ParseMonTags() missing field %s", expectedField.JSONKey)
@@ -284,8 +290,238 @@ func BenchmarkParseMonTagsPointer(b *testing.B) {
 
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		ParseMonTags(testStruct)
+		_, _ = ParseMonTags(testStruct)
 	}
+}
+
+// Test new helper methods
+func TestMonTagsHelperMethods(t *testing.T) {
+	type Address struct {
+		Street string `json:"street" mon:"гудамж"`
+		City   string `json:"city" mon:"хот"`
+	}
+
+	type User struct {
+		Name      string    `json:"name" mon:"Нэр"`
+		Email     string    `json:"email" mon:"Имэйл"`
+		Addresses []Address `json:"addresses" mon:"Хаягууд"`
+	}
+
+	tags, err := ParseMonTags(User{})
+	if err != nil {
+		t.Fatalf("ParseMonTags() error: %v", err)
+	}
+
+	t.Run("ToMap", func(t *testing.T) {
+		m := tags.ToMap()
+		if m["name"] != "Нэр" {
+			t.Errorf("ToMap()['name'] = %s, expected 'Нэр'", m["name"])
+		}
+		if m["email"] != "Имэйл" {
+			t.Errorf("ToMap()['email'] = %s, expected 'Имэйл'", m["email"])
+		}
+	})
+
+	t.Run("FindByJSONKey", func(t *testing.T) {
+		tag := tags.FindByJSONKey("email")
+		if tag == nil {
+			t.Fatal("FindByJSONKey('email') returned nil")
+		}
+		if tag.MonValue != "Имэйл" {
+			t.Errorf("FindByJSONKey('email').MonValue = %s, expected 'Имэйл'", tag.MonValue)
+		}
+
+		nilTag := tags.FindByJSONKey("nonexistent")
+		if nilTag != nil {
+			t.Error("FindByJSONKey('nonexistent') should return nil")
+		}
+	})
+
+	t.Run("FindByMonValue", func(t *testing.T) {
+		tag := tags.FindByMonValue("Нэр")
+		if tag == nil {
+			t.Fatal("FindByMonValue('Нэр') returned nil")
+		}
+		if tag.JSONKey != "name" {
+			t.Errorf("FindByMonValue('Нэр').JSONKey = %s, expected 'name'", tag.JSONKey)
+		}
+	})
+
+	t.Run("Arrays", func(t *testing.T) {
+		arrays := tags.Arrays()
+		if len(arrays) != 1 {
+			t.Errorf("Arrays() returned %d items, expected 1", len(arrays))
+		}
+		if len(arrays) > 0 && arrays[0].JSONKey != "addresses" {
+			t.Errorf("Arrays()[0].JSONKey = %s, expected 'addresses'", arrays[0].JSONKey)
+		}
+	})
+
+	t.Run("Primitives", func(t *testing.T) {
+		primitives := tags.Primitives()
+		if len(primitives) != 2 {
+			t.Errorf("Primitives() returned %d items, expected 2", len(primitives))
+		}
+	})
+
+	t.Run("Nested", func(t *testing.T) {
+		nested := tags.Nested()
+		if len(nested) != 0 {
+			t.Errorf("Nested() returned %d items, expected 0 for this struct", len(nested))
+		}
+	})
+}
+
+func TestParseMonTagsWithOptions(t *testing.T) {
+	type CustomStruct struct {
+		Name  string `json:"name" mon:"Нэр,required"`
+		Email string `json:"email" mon:"Имэйл,required,trim"`
+	}
+
+	t.Run("custom separator", func(t *testing.T) {
+		opts := Options{Separator: "/", TagName: "mon", UseJSONKey: true, FallbackToName: true}
+		tags, err := ParseMonTagsWithOptions(CustomStruct{}, opts)
+		if err != nil {
+			t.Fatalf("ParseMonTagsWithOptions() error: %v", err)
+		}
+
+		if len(tags) != 2 {
+			t.Errorf("Expected 2 tags, got %d", len(tags))
+		}
+	})
+
+	t.Run("tag options parsing", func(t *testing.T) {
+		tags, err := ParseMonTags(CustomStruct{})
+		if err != nil {
+			t.Fatalf("ParseMonTags() error: %v", err)
+		}
+
+		nameTag := tags.FindByJSONKey("name")
+		if nameTag == nil {
+			t.Fatal("Name tag not found")
+		}
+		if len(nameTag.Options) != 1 || nameTag.Options[0] != "required" {
+			t.Errorf("Name tag options = %v, expected ['required']", nameTag.Options)
+		}
+
+		emailTag := tags.FindByJSONKey("email")
+		if emailTag == nil {
+			t.Fatal("Email tag not found")
+		}
+		if len(emailTag.Options) != 2 {
+			t.Errorf("Email tag options length = %d, expected 2", len(emailTag.Options))
+		}
+	})
+
+	t.Run("String method", func(t *testing.T) {
+		tags, _ := ParseMonTags(CustomStruct{})
+		str := tags[0].String()
+		if str == "" {
+			t.Error("String() returned empty string")
+		}
+	})
+}
+
+func TestParseMonTagsWithFieldNames(t *testing.T) {
+	type User struct {
+		FirstName string `json:"first_name" mon:"Нэр"`
+		LastName  string `json:"last_name" mon:"Овог"`
+		Email     string `json:"email" mon:"Имэйл"`
+	}
+
+	t.Run("uses field names instead of json tags", func(t *testing.T) {
+		tags, err := ParseMonTagsWithFieldNames(User{})
+		if err != nil {
+			t.Fatalf("ParseMonTagsWithFieldNames() error: %v", err)
+		}
+
+		if len(tags) != 3 {
+			t.Errorf("Expected 3 tags, got %d", len(tags))
+		}
+
+		// Should use field names, not json tags
+		if tags[0].JSONKey != "FirstName" {
+			t.Errorf("Expected JSONKey 'FirstName', got '%s'", tags[0].JSONKey)
+		}
+		if tags[1].JSONKey != "LastName" {
+			t.Errorf("Expected JSONKey 'LastName', got '%s'", tags[1].JSONKey)
+		}
+		if tags[2].JSONKey != "Email" {
+			t.Errorf("Expected JSONKey 'Email', got '%s'", tags[2].JSONKey)
+		}
+	})
+
+	t.Run("works without json tags", func(t *testing.T) {
+		type NoJSON struct {
+			Name  string `mon:"Нэр"`
+			Age   int    `mon:"Нас"`
+			Email string `mon:"Имэйл"`
+		}
+
+		tags, err := ParseMonTagsWithFieldNames(NoJSON{})
+		if err != nil {
+			t.Fatalf("ParseMonTagsWithFieldNames() error: %v", err)
+		}
+
+		if len(tags) != 3 {
+			t.Errorf("Expected 3 tags, got %d", len(tags))
+		}
+
+		if tags[0].JSONKey != "Name" {
+			t.Errorf("Expected JSONKey 'Name', got '%s'", tags[0].JSONKey)
+		}
+	})
+
+	t.Run("compare both APIs", func(t *testing.T) {
+		// With JSON tags
+		jsonTags, _ := ParseMonTags(User{})
+		fieldTags, _ := ParseMonTagsWithFieldNames(User{})
+
+		if jsonTags[0].JSONKey == fieldTags[0].JSONKey {
+			t.Error("Both APIs returned same key, expected difference")
+		}
+
+		// first_name vs FirstName
+		if jsonTags[0].JSONKey != "first_name" {
+			t.Errorf("ParseMonTags should return 'first_name', got '%s'", jsonTags[0].JSONKey)
+		}
+		if fieldTags[0].JSONKey != "FirstName" {
+			t.Errorf("ParseMonTagsWithFieldNames should return 'FirstName', got '%s'", fieldTags[0].JSONKey)
+		}
+
+		// Both should have same MonValue
+		if jsonTags[0].MonValue != fieldTags[0].MonValue {
+			t.Error("MonValue should be same for both APIs")
+		}
+	})
+
+	t.Run("nested structs with field names", func(t *testing.T) {
+		type Address struct {
+			Street string `json:"street_name" mon:"гудамж"`
+			City   string `json:"city_name" mon:"хот"`
+		}
+
+		type Person struct {
+			Name    string  `json:"person_name" mon:"Нэр"`
+			Address Address `json:"address" mon:"Хаяг"`
+		}
+
+		tags, _ := ParseMonTagsWithFieldNames(Person{})
+
+		// Should use field names with dots
+		found := false
+		for _, tag := range tags {
+			if tag.JSONKey == "Address.Street" {
+				found = true
+				if tag.MonValue != "Хаяг.гудамж" {
+					t.Errorf("Expected MonValue 'Хаяг.гудамж', got '%s'", tag.MonValue)
+				}
+			}
+		}
+		if !found {
+			t.Error("Expected to find 'Address.Street' field")
+		}
+	})
 }
 
 // Test circular reference handling
@@ -321,7 +557,10 @@ func TestParseMonTagsHierarchical(t *testing.T) {
 		Status:      "active",
 	}
 
-	result := ParseMonTags(profile)
+	result, err := ParseMonTags(profile)
+	if err != nil {
+		t.Fatalf("ParseMonTags() error: %v", err)
+	}
 
 	expected := []MonTag{
 		{JSONKey: "company_name", MonValue: "Компанийн нэр"},
@@ -367,7 +606,10 @@ func TestParseMonTagsWithArrays(t *testing.T) {
 		Email: "test@example.com",
 	}
 
-	result := ParseMonTags(profile)
+	result, err := ParseMonTags(profile)
+	if err != nil {
+		t.Fatalf("ParseMonTags() error: %v", err)
+	}
 
 	// Should have 3 entries: name, addresses (as array), email
 	expected := []MonTag{
@@ -410,7 +652,10 @@ func TestParseMonTagsCircularReference(t *testing.T) {
 			Value: "value",
 		}
 
-		result := ParseMonTags(circular)
+		result, err := ParseMonTags(circular)
+		if err != nil {
+			t.Fatalf("ParseMonTags() error: %v", err)
+		}
 
 		expected := []MonTag{
 			{JSONKey: "name", MonValue: "Нэр"},
@@ -437,7 +682,10 @@ func TestParseMonTagsCircularReference(t *testing.T) {
 			Name: "test user",
 		}
 
-		result := ParseMonTags(user)
+		result, err := ParseMonTags(user)
+		if err != nil {
+			t.Fatalf("ParseMonTags() error: %v", err)
+		}
 
 		expected := []MonTag{
 			{JSONKey: "name", MonValue: "Нэр"},

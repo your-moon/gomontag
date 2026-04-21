@@ -60,9 +60,9 @@ func TestParseMonTags(t *testing.T) {
 				Field5: "value5",
 			},
 			expected: []MonTag{
-				{JSONKey: "field1", MonValue: "field1"},
-				{JSONKey: "field2", MonValue: "field2"},
-				{JSONKey: "field5", MonValue: "field5"},
+				{Key: "field1", MonValue: "field1"},
+				{Key: "field2", MonValue: "field2"},
+				{Key: "field5", MonValue: "field5"},
 			},
 		},
 		{
@@ -88,8 +88,8 @@ func TestParseMonTags(t *testing.T) {
 				Field4: "value4",
 			},
 			expected: []MonTag{
-				{JSONKey: "field1", MonValue: "mon_field1"},
-				{JSONKey: "Field2", MonValue: "mon_field2"},
+				{Key: "field1", MonValue: "mon_field1"},
+				{Key: "Field2", MonValue: "mon_field2"},
 			},
 		},
 		{
@@ -102,9 +102,9 @@ func TestParseMonTags(t *testing.T) {
 				Field5: "value5",
 			},
 			expected: []MonTag{
-				{JSONKey: "field1", MonValue: "field1"},
-				{JSONKey: "field2", MonValue: "field2"},
-				{JSONKey: "field5", MonValue: "field5"},
+				{Key: "field1", MonValue: "field1"},
+				{Key: "field2", MonValue: "field2"},
+				{Key: "field5", MonValue: "field5"},
 			},
 		},
 		{
@@ -117,10 +117,10 @@ func TestParseMonTags(t *testing.T) {
 				Value: "outer_value",
 			},
 			expected: []MonTag{
-				{JSONKey: "inner.field1", MonValue: "inner.field1"},
-				{JSONKey: "inner.field2", MonValue: "inner.field2"},
-				{JSONKey: "inner.field5", MonValue: "inner.field5"},
-				{JSONKey: "value", MonValue: "value"},
+				{Key: "inner.field1", MonValue: "inner.field1"},
+				{Key: "inner.field2", MonValue: "inner.field2"},
+				{Key: "inner.field5", MonValue: "inner.field5"},
+				{Key: "value", MonValue: "value"},
 			},
 		},
 		{
@@ -133,10 +133,10 @@ func TestParseMonTags(t *testing.T) {
 				Value: "outer_value",
 			},
 			expected: []MonTag{
-				{JSONKey: "inner.field1", MonValue: "Дотоод.field1"},
-				{JSONKey: "inner.field2", MonValue: "Дотоод.field2"},
-				{JSONKey: "inner.field5", MonValue: "Дотоод.field5"},
-				{JSONKey: "value", MonValue: "Утга"},
+				{Key: "inner.field1", MonValue: "Дотоод.field1"},
+				{Key: "inner.field2", MonValue: "Дотоод.field2"},
+				{Key: "inner.field5", MonValue: "Дотоод.field5"},
+				{Key: "value", MonValue: "Утга"},
 			},
 		},
 		{
@@ -147,8 +147,8 @@ func TestParseMonTags(t *testing.T) {
 				Field3: true,
 			},
 			expected: []MonTag{
-				{JSONKey: "Field1", MonValue: "mon_field1"},
-				{JSONKey: "Field2", MonValue: "mon_field2"},
+				{Key: "Field1", MonValue: "mon_field1"},
+				{Key: "Field2", MonValue: "mon_field2"},
 			},
 		},
 	}
@@ -166,16 +166,16 @@ func TestParseMonTags(t *testing.T) {
 
 			for i, expected := range tt.expected {
 				if i >= len(result) {
-					t.Errorf("ParseMonTags() missing field %s", expected.JSONKey)
+					t.Errorf("ParseMonTags() missing field %s", expected.Key)
 					continue
 				}
 
 				actual := result[i]
-				if actual.JSONKey != expected.JSONKey {
-					t.Errorf("ParseMonTags() field %d JSONKey = %s, expected %s", i, actual.JSONKey, expected.JSONKey)
+				if actual.Key != expected.Key {
+					t.Errorf("ParseMonTags() field %d Key = %s, expected %s", i, actual.Key, expected.Key)
 				}
 				if actual.MonValue != expected.MonValue {
-					t.Errorf("ParseMonTags() field %s MonValue = %s, expected %s", actual.JSONKey, actual.MonValue, expected.MonValue)
+					t.Errorf("ParseMonTags() field %s MonValue = %s, expected %s", actual.Key, actual.MonValue, expected.MonValue)
 				}
 			}
 		})
@@ -233,10 +233,10 @@ func TestParseMonTagsSpecialTagValues(t *testing.T) {
 	}
 
 	expected := []MonTag{
-		{JSONKey: "field3", MonValue: "valid_tag"},
-		{JSONKey: "field4", MonValue: "tag with spaces"},
-		{JSONKey: "field5", MonValue: "tag-with-dashes"},
-		{JSONKey: "field6", MonValue: "tag_with_underscores"},
+		{Key: "field3", MonValue: "valid_tag"},
+		{Key: "field4", MonValue: "tag with spaces"},
+		{Key: "field5", MonValue: "tag-with-dashes"},
+		{Key: "field6", MonValue: "tag_with_underscores"},
 	}
 
 	result, err := ParseMonTags(input)
@@ -250,16 +250,16 @@ func TestParseMonTagsSpecialTagValues(t *testing.T) {
 
 	for i, expectedField := range expected {
 		if i >= len(result) {
-			t.Errorf("ParseMonTags() missing field %s", expectedField.JSONKey)
+			t.Errorf("ParseMonTags() missing field %s", expectedField.Key)
 			continue
 		}
 
 		actual := result[i]
-		if actual.JSONKey != expectedField.JSONKey {
-			t.Errorf("ParseMonTags() field %d JSONKey = %s, expected %s", i, actual.JSONKey, expectedField.JSONKey)
+		if actual.Key != expectedField.Key {
+			t.Errorf("ParseMonTags() field %d Key = %s, expected %s", i, actual.Key, expectedField.Key)
 		}
 		if actual.MonValue != expectedField.MonValue {
-			t.Errorf("ParseMonTags() field %s MonValue = %s, expected %s", actual.JSONKey, actual.MonValue, expectedField.MonValue)
+			t.Errorf("ParseMonTags() field %s MonValue = %s, expected %s", actual.Key, actual.MonValue, expectedField.MonValue)
 		}
 	}
 }
@@ -322,18 +322,18 @@ func TestMonTagsHelperMethods(t *testing.T) {
 		}
 	})
 
-	t.Run("FindByJSONKey", func(t *testing.T) {
-		tag := tags.FindByJSONKey("email")
+	t.Run("FindByKey", func(t *testing.T) {
+		tag := tags.FindByKey("email")
 		if tag == nil {
-			t.Fatal("FindByJSONKey('email') returned nil")
+			t.Fatal("FindByKey('email') returned nil")
 		}
 		if tag.MonValue != "Имэйл" {
-			t.Errorf("FindByJSONKey('email').MonValue = %s, expected 'Имэйл'", tag.MonValue)
+			t.Errorf("FindByKey('email').MonValue = %s, expected 'Имэйл'", tag.MonValue)
 		}
 
-		nilTag := tags.FindByJSONKey("nonexistent")
+		nilTag := tags.FindByKey("nonexistent")
 		if nilTag != nil {
-			t.Error("FindByJSONKey('nonexistent') should return nil")
+			t.Error("FindByKey('nonexistent') should return nil")
 		}
 	})
 
@@ -342,8 +342,8 @@ func TestMonTagsHelperMethods(t *testing.T) {
 		if tag == nil {
 			t.Fatal("FindByMonValue('Нэр') returned nil")
 		}
-		if tag.JSONKey != "name" {
-			t.Errorf("FindByMonValue('Нэр').JSONKey = %s, expected 'name'", tag.JSONKey)
+		if tag.Key != "name" {
+			t.Errorf("FindByMonValue('Нэр').Key = %s, expected 'name'", tag.Key)
 		}
 	})
 
@@ -352,8 +352,8 @@ func TestMonTagsHelperMethods(t *testing.T) {
 		if len(arrays) != 1 {
 			t.Errorf("Arrays() returned %d items, expected 1", len(arrays))
 		}
-		if len(arrays) > 0 && arrays[0].JSONKey != "addresses" {
-			t.Errorf("Arrays()[0].JSONKey = %s, expected 'addresses'", arrays[0].JSONKey)
+		if len(arrays) > 0 && arrays[0].Key != "addresses" {
+			t.Errorf("Arrays()[0].Key = %s, expected 'addresses'", arrays[0].Key)
 		}
 	})
 
@@ -396,7 +396,7 @@ func TestParseMonTagsWithOptions(t *testing.T) {
 			t.Fatalf("ParseMonTags() error: %v", err)
 		}
 
-		nameTag := tags.FindByJSONKey("name")
+		nameTag := tags.FindByKey("name")
 		if nameTag == nil {
 			t.Fatal("Name tag not found")
 		}
@@ -404,7 +404,7 @@ func TestParseMonTagsWithOptions(t *testing.T) {
 			t.Errorf("Name tag options = %v, expected ['required']", nameTag.Options)
 		}
 
-		emailTag := tags.FindByJSONKey("email")
+		emailTag := tags.FindByKey("email")
 		if emailTag == nil {
 			t.Fatal("Email tag not found")
 		}
@@ -516,14 +516,14 @@ func TestParseMonTagsWithFieldNames(t *testing.T) {
 		}
 
 		// Should use field names, not json tags
-		if tags[0].JSONKey != "FirstName" {
-			t.Errorf("Expected JSONKey 'FirstName', got '%s'", tags[0].JSONKey)
+		if tags[0].Key != "FirstName" {
+			t.Errorf("Expected Key 'FirstName', got '%s'", tags[0].Key)
 		}
-		if tags[1].JSONKey != "LastName" {
-			t.Errorf("Expected JSONKey 'LastName', got '%s'", tags[1].JSONKey)
+		if tags[1].Key != "LastName" {
+			t.Errorf("Expected Key 'LastName', got '%s'", tags[1].Key)
 		}
-		if tags[2].JSONKey != "Email" {
-			t.Errorf("Expected JSONKey 'Email', got '%s'", tags[2].JSONKey)
+		if tags[2].Key != "Email" {
+			t.Errorf("Expected Key 'Email', got '%s'", tags[2].Key)
 		}
 	})
 
@@ -543,8 +543,8 @@ func TestParseMonTagsWithFieldNames(t *testing.T) {
 			t.Errorf("Expected 3 tags, got %d", len(tags))
 		}
 
-		if tags[0].JSONKey != "Name" {
-			t.Errorf("Expected JSONKey 'Name', got '%s'", tags[0].JSONKey)
+		if tags[0].Key != "Name" {
+			t.Errorf("Expected Key 'Name', got '%s'", tags[0].Key)
 		}
 	})
 
@@ -553,16 +553,16 @@ func TestParseMonTagsWithFieldNames(t *testing.T) {
 		jsonTags, _ := ParseMonTags(User{})
 		fieldTags, _ := ParseMonTagsWithFieldNames(User{})
 
-		if jsonTags[0].JSONKey == fieldTags[0].JSONKey {
+		if jsonTags[0].Key == fieldTags[0].Key {
 			t.Error("Both APIs returned same key, expected difference")
 		}
 
 		// first_name vs FirstName
-		if jsonTags[0].JSONKey != "first_name" {
-			t.Errorf("ParseMonTags should return 'first_name', got '%s'", jsonTags[0].JSONKey)
+		if jsonTags[0].Key != "first_name" {
+			t.Errorf("ParseMonTags should return 'first_name', got '%s'", jsonTags[0].Key)
 		}
-		if fieldTags[0].JSONKey != "FirstName" {
-			t.Errorf("ParseMonTagsWithFieldNames should return 'FirstName', got '%s'", fieldTags[0].JSONKey)
+		if fieldTags[0].Key != "FirstName" {
+			t.Errorf("ParseMonTagsWithFieldNames should return 'FirstName', got '%s'", fieldTags[0].Key)
 		}
 
 		// Both should have same MonValue
@@ -587,7 +587,7 @@ func TestParseMonTagsWithFieldNames(t *testing.T) {
 		// Should use field names with dots
 		found := false
 		for _, tag := range tags {
-			if tag.JSONKey == "Address.Street" {
+			if tag.Key == "Address.Street" {
 				found = true
 				if tag.MonValue != "Хаяг.гудамж" {
 					t.Errorf("Expected MonValue 'Хаяг.гудамж', got '%s'", tag.MonValue)
@@ -639,28 +639,28 @@ func TestParseMonTagsHierarchical(t *testing.T) {
 	}
 
 	expected := []MonTag{
-		{JSONKey: "company_name", MonValue: "Компанийн нэр"},
-		{JSONKey: "user.email", MonValue: "Нэвтрэх.имэйл"},
-		{JSONKey: "user.phone", MonValue: "Нэвтрэх.утас"},
-		{JSONKey: "user.name", MonValue: "Нэвтрэх.нэр"},
-		{JSONKey: "status", MonValue: "Төлөв"},
+		{Key: "company_name", MonValue: "Компанийн нэр"},
+		{Key: "user.email", MonValue: "Нэвтрэх.имэйл"},
+		{Key: "user.phone", MonValue: "Нэвтрэх.утас"},
+		{Key: "user.name", MonValue: "Нэвтрэх.нэр"},
+		{Key: "status", MonValue: "Төлөв"},
 	}
 
 	if len(result) != len(expected) {
 		t.Errorf("ParseMonTags() returned %d fields, expected %d", len(result), len(expected))
 		for i, r := range result {
-			t.Logf("Result[%d]: JSONKey=%s, MonValue=%s", i, r.JSONKey, r.MonValue)
+			t.Logf("Result[%d]: Key=%s, MonValue=%s", i, r.Key, r.MonValue)
 		}
 	}
 
 	for i, exp := range expected {
 		if i >= len(result) {
-			t.Errorf("ParseMonTags() missing field %s", exp.JSONKey)
+			t.Errorf("ParseMonTags() missing field %s", exp.Key)
 			continue
 		}
-		if result[i].JSONKey != exp.JSONKey || result[i].MonValue != exp.MonValue {
-			t.Errorf("ParseMonTags() field %d = {JSONKey: %s, MonValue: %s}, expected {JSONKey: %s, MonValue: %s}",
-				i, result[i].JSONKey, result[i].MonValue, exp.JSONKey, exp.MonValue)
+		if result[i].Key != exp.Key || result[i].MonValue != exp.MonValue {
+			t.Errorf("ParseMonTags() field %d = {Key: %s, MonValue: %s}, expected {Key: %s, MonValue: %s}",
+				i, result[i].Key, result[i].MonValue, exp.Key, exp.MonValue)
 		}
 	}
 }
@@ -689,25 +689,25 @@ func TestParseMonTagsWithArrays(t *testing.T) {
 
 	// Should have 3 entries: name, addresses (as array), email
 	expected := []MonTag{
-		{JSONKey: "name", MonValue: "Нэр", IsArray: false},
-		{JSONKey: "addresses", MonValue: "Хаягууд", IsArray: true},
-		{JSONKey: "email", MonValue: "Имэйл", IsArray: false},
+		{Key: "name", MonValue: "Нэр", IsArray: false},
+		{Key: "addresses", MonValue: "Хаягууд", IsArray: true},
+		{Key: "email", MonValue: "Имэйл", IsArray: false},
 	}
 
 	if len(result) != len(expected) {
 		t.Errorf("ParseMonTags() returned %d fields, expected %d", len(result), len(expected))
 		for i, r := range result {
-			t.Logf("Result[%d]: JSONKey=%s, MonValue=%s, IsArray=%v", i, r.JSONKey, r.MonValue, r.IsArray)
+			t.Logf("Result[%d]: Key=%s, MonValue=%s, IsArray=%v", i, r.Key, r.MonValue, r.IsArray)
 		}
 	}
 
 	for i, exp := range expected {
 		if i >= len(result) {
-			t.Errorf("ParseMonTags() missing field %s", exp.JSONKey)
+			t.Errorf("ParseMonTags() missing field %s", exp.Key)
 			continue
 		}
-		if result[i].JSONKey != exp.JSONKey {
-			t.Errorf("Field %d: JSONKey = %s, expected %s", i, result[i].JSONKey, exp.JSONKey)
+		if result[i].Key != exp.Key {
+			t.Errorf("Field %d: Key = %s, expected %s", i, result[i].Key, exp.Key)
 		}
 		if result[i].MonValue != exp.MonValue {
 			t.Errorf("Field %d: MonValue = %s, expected %s", i, result[i].MonValue, exp.MonValue)
@@ -734,8 +734,8 @@ func TestParseMonTagsCircularReference(t *testing.T) {
 		}
 
 		expected := []MonTag{
-			{JSONKey: "name", MonValue: "Нэр"},
-			{JSONKey: "value", MonValue: "Утга"},
+			{Key: "name", MonValue: "Нэр"},
+			{Key: "value", MonValue: "Утга"},
 		}
 
 		if len(result) != len(expected) {
@@ -744,10 +744,10 @@ func TestParseMonTagsCircularReference(t *testing.T) {
 
 		for i, exp := range expected {
 			if i >= len(result) {
-				t.Errorf("ParseMonTags() missing field %s", exp.JSONKey)
+				t.Errorf("ParseMonTags() missing field %s", exp.Key)
 				continue
 			}
-			if result[i].JSONKey != exp.JSONKey || result[i].MonValue != exp.MonValue {
+			if result[i].Key != exp.Key || result[i].MonValue != exp.MonValue {
 				t.Errorf("ParseMonTags() field %d = %+v, expected %+v", i, result[i], exp)
 			}
 		}
@@ -764,7 +764,7 @@ func TestParseMonTagsCircularReference(t *testing.T) {
 		}
 
 		expected := []MonTag{
-			{JSONKey: "name", MonValue: "Нэр"},
+			{Key: "name", MonValue: "Нэр"},
 		}
 
 		if len(result) != len(expected) {
@@ -773,12 +773,174 @@ func TestParseMonTagsCircularReference(t *testing.T) {
 
 		for i, exp := range expected {
 			if i >= len(result) {
-				t.Errorf("ParseMonTags() missing field %s", exp.JSONKey)
+				t.Errorf("ParseMonTags() missing field %s", exp.Key)
 				continue
 			}
-			if result[i].JSONKey != exp.JSONKey || result[i].MonValue != exp.MonValue {
+			if result[i].Key != exp.Key || result[i].MonValue != exp.MonValue {
 				t.Errorf("ParseMonTags() field %d = %+v, expected %+v", i, result[i], exp)
 			}
 		}
 	})
+
+	t.Run("self-referential struct with mon tags", func(t *testing.T) {
+		type SelfRef struct {
+			Name string   `json:"name" mon:"Нэр"`
+			Self *SelfRef `json:"self" mon:"Өөрөө"`
+		}
+
+		result, err := ParseMonTags(SelfRef{Name: "test"})
+		if err != nil {
+			t.Fatalf("ParseMonTags() error: %v", err)
+		}
+
+		if len(result) != 1 {
+			t.Errorf("Expected 1 tag (cycle skipped), got %d", len(result))
+			for i, r := range result {
+				t.Logf("Result[%d]: Key=%s, MonValue=%s", i, r.Key, r.MonValue)
+			}
+		}
+		if len(result) > 0 && result[0].Key != "name" {
+			t.Errorf("Expected Key 'name', got '%s'", result[0].Key)
+		}
+	})
+
+	t.Run("sibling fields of same type not skipped", func(t *testing.T) {
+		type Info struct {
+			Value string `json:"value" mon:"утга"`
+		}
+		type Parent struct {
+			A Info `json:"a" mon:"А"`
+			B Info `json:"b" mon:"Б"`
+		}
+
+		result, err := ParseMonTags(Parent{})
+		if err != nil {
+			t.Fatalf("ParseMonTags() error: %v", err)
+		}
+
+		if len(result) != 2 {
+			t.Errorf("Expected 2 tags (both siblings), got %d", len(result))
+		}
+		if len(result) >= 2 {
+			if result[0].Key != "a.value" {
+				t.Errorf("Expected 'a.value', got '%s'", result[0].Key)
+			}
+			if result[1].Key != "b.value" {
+				t.Errorf("Expected 'b.value', got '%s'", result[1].Key)
+			}
+		}
+	})
+}
+
+func TestMaxDepth(t *testing.T) {
+	type Level2 struct {
+		Deep string `json:"deep" mon:"гүн"`
+	}
+	type Level1 struct {
+		Inner Level2 `json:"inner" mon:"дотоод"`
+		Value string `json:"value" mon:"утга"`
+	}
+	type Root struct {
+		Child Level1 `json:"child" mon:"хүүхэд"`
+		Name  string `json:"name" mon:"нэр"`
+	}
+
+	t.Run("default depth processes all levels", func(t *testing.T) {
+		result, err := ParseMonTags(Root{})
+		if err != nil {
+			t.Fatalf("error: %v", err)
+		}
+		if len(result) != 3 {
+			t.Errorf("Expected 3 tags, got %d", len(result))
+			for i, r := range result {
+				t.Logf("Result[%d]: Key=%s", i, r.Key)
+			}
+		}
+	})
+
+	t.Run("max depth 1 stops at root fields only", func(t *testing.T) {
+		opts := Options{Separator: ".", TagName: "mon", UseJSONKey: true, FallbackToName: true, MaxDepth: 1}
+		result, err := ParseMonTagsWithOptions(Root{}, opts)
+		if err != nil {
+			t.Fatalf("error: %v", err)
+		}
+		// depth=0 processes Root fields: Child (struct, recurse at depth=1 → blocked) and Name (leaf)
+		if len(result) != 1 {
+			t.Errorf("Expected 1 tag (only Name), got %d", len(result))
+			for i, r := range result {
+				t.Logf("Result[%d]: Key=%s", i, r.Key)
+			}
+		}
+		if len(result) > 0 && result[0].Key != "name" {
+			t.Errorf("Expected Key 'name', got '%s'", result[0].Key)
+		}
+	})
+
+	t.Run("max depth 2 stops at level 1", func(t *testing.T) {
+		opts := Options{Separator: ".", TagName: "mon", UseJSONKey: true, FallbackToName: true, MaxDepth: 2}
+		result, err := ParseMonTagsWithOptions(Root{}, opts)
+		if err != nil {
+			t.Fatalf("error: %v", err)
+		}
+		// depth=0: Root fields → Child recurses at depth=1, Name added
+		// depth=1: Level1 fields → Inner recurses at depth=2 → blocked, Value added
+		if len(result) != 2 {
+			t.Errorf("Expected 2 tags (child.value + name), got %d", len(result))
+			for i, r := range result {
+				t.Logf("Result[%d]: Key=%s", i, r.Key)
+			}
+		}
+	})
+}
+
+func TestEmptyKeySkipped(t *testing.T) {
+	type NoFallback struct {
+		Named   string `json:"named" mon:"нэртэй"`
+		NoJSON  string `mon:"json_байхгүй"`
+		HasJSON string `json:"has_json" mon:"json_тэй"`
+	}
+
+	opts := Options{Separator: ".", TagName: "mon", UseJSONKey: true, FallbackToName: false}
+	result, err := ParseMonTagsWithOptions(NoFallback{}, opts)
+	if err != nil {
+		t.Fatalf("error: %v", err)
+	}
+
+	// NoJSON field has no json tag and FallbackToName=false → empty key → skipped
+	if len(result) != 2 {
+		t.Errorf("Expected 2 tags (empty key skipped), got %d", len(result))
+		for i, r := range result {
+			t.Logf("Result[%d]: Key=%s", i, r.Key)
+		}
+	}
+	if len(result) >= 1 && result[0].Key != "named" {
+		t.Errorf("Expected 'named', got '%s'", result[0].Key)
+	}
+	if len(result) >= 2 && result[1].Key != "has_json" {
+		t.Errorf("Expected 'has_json', got '%s'", result[1].Key)
+	}
+}
+
+func TestJSONDashWithMonTag(t *testing.T) {
+	type Mixed struct {
+		Visible string `json:"visible" mon:"харагдана"`
+		Hidden  string `json:"-" mon:"нуугдсан"`
+		AlsoVis string `json:"also" mon:"бас"`
+	}
+
+	result, err := ParseMonTags(Mixed{})
+	if err != nil {
+		t.Fatalf("error: %v", err)
+	}
+
+	// json:"-" fields skipped even when mon tag present
+	if len(result) != 2 {
+		t.Errorf("Expected 2 tags (json:'-' skipped), got %d", len(result))
+	}
+	if len(result) >= 1 && result[0].Key != "visible" {
+		t.Errorf("Expected 'visible', got '%s'", result[0].Key)
+	}
+	if len(result) >= 2 && result[1].Key != "also" {
+		t.Errorf("Expected 'also', got '%s'", result[1].Key)
+	}
 }

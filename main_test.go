@@ -1,4 +1,4 @@
-package montag
+package gomontag
 
 import (
 	"testing"

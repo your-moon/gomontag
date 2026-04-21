@@ -1,10 +1,10 @@
 // Copyright (c) 2025 Munkherdene
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 
-// Package montag provides utilities for parsing custom struct tags.
+// Package gomontag provides utilities for parsing custom struct tags.
 // It extracts 'mon' tags from Go structs and maps them to JSON keys,
 // enabling multi-language support and custom field mappings.
-package montag
+package gomontag
 
 import (
 	"errors"

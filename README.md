@@ -1,10 +1,10 @@
-# montag
+# gomontag
 
 [![Go Reference](https://pkg.go.dev/badge/github.com/your-moon/gomontag.svg)](https://pkg.go.dev/github.com/your-moon/gomontag)
 [![Go Report Card](https://goreportcard.com/badge/github.com/your-moon/gomontag)](https://goreportcard.com/report/github.com/your-moon/gomontag)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-`montag` is a Go library for parsing custom struct tags into structured key-value pairs. It maps JSON keys (or struct field names) to localized tag values, making it useful for internationalization, localized data exports, and dynamic form generation.
+`gomontag` is a Go library for parsing custom struct tags into structured key-value pairs. It maps JSON keys (or struct field names) to localized tag values, making it useful for internationalization, localized data exports, and dynamic form generation.
 
 ## Install
 
@@ -31,7 +31,7 @@ type User struct {
 Pairs `mon` values with JSON keys. Falls back to the struct field name when no `json` tag is present.
 
 ```go
-tags, err := montag.ParseMonTags(User{})
+tags, err := gomontag.ParseMonTags(User{})
 // [{JSONKey:"name", MonValue:"Нэр"}, {JSONKey:"email", MonValue:"Имэйл"}, ...]
 ```
 
@@ -40,7 +40,7 @@ tags, err := montag.ParseMonTags(User{})
 Pairs `mon` values with Go struct field names, ignoring `json` tags entirely.
 
 ```go
-tags, err := montag.ParseMonTagsWithFieldNames(User{})
+tags, err := gomontag.ParseMonTagsWithFieldNames(User{})
 // [{JSONKey:"Name", MonValue:"Нэр"}, {JSONKey:"Email", MonValue:"Имэйл"}, ...]
 ```
 
@@ -49,7 +49,7 @@ tags, err := montag.ParseMonTagsWithFieldNames(User{})
 Returns only the tag values as a flat string slice.
 
 ```go
-values, err := montag.ListMonTags(User{})
+values, err := gomontag.ListMonTags(User{})
 // ["Нэр", "Имэйл", "Утас"]
 ```
 
@@ -68,7 +68,7 @@ type Profile struct {
     Address Address `json:"address" mon:"Хаяг"`
 }
 
-tags, _ := montag.ParseMonTags(Profile{})
+tags, _ := gomontag.ParseMonTags(Profile{})
 // address.street -> Хаяг.гудамж
 // address.city   -> Хаяг.хот
 ```
@@ -83,7 +83,7 @@ type Form struct {
     Email string `json:"email" mon:"Имэйл,required,email"`
 }
 
-tags, _ := montag.ParseMonTags(Form{})
+tags, _ := gomontag.ParseMonTags(Form{})
 // tags[0].Options = ["required"]
 // tags[1].Options = ["required", "email"]
 ```
@@ -91,11 +91,11 @@ tags, _ := montag.ParseMonTags(Form{})
 ### Custom options
 
 ```go
-opts := montag.Options{
+opts := gomontag.Options{
     Separator: "/",
     TagName:   "mon",
 }
-tags, _ := montag.ParseMonTagsWithOptions(Profile{}, opts)
+tags, _ := gomontag.ParseMonTagsWithOptions(Profile{}, opts)
 // address/street -> Хаяг/гудамж
 ```
 
@@ -104,7 +104,7 @@ tags, _ := montag.ParseMonTagsWithOptions(Profile{}, opts)
 `MonTags` provides methods for common operations:
 
 ```go
-tags, _ := montag.ParseMonTags(User{})
+tags, _ := gomontag.ParseMonTags(User{})
 
 tags.ToMap()              // map[string]string{"name":"Нэр", "email":"Имэйл", ...}
 tags.FindByJSONKey("email") // *MonTag
@@ -127,8 +127,8 @@ type User struct {
 ### Error handling
 
 ```go
-_, err := montag.ParseMonTags(nil)            // montag.ErrNilInput
-_, err := montag.ParseMonTags("not a struct") // montag.ErrInvalidInput
+_, err := gomontag.ParseMonTags(nil)            // gomontag.ErrNilInput
+_, err := gomontag.ParseMonTags("not a struct") // gomontag.ErrInvalidInput
 ```
 
 ## API

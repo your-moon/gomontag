@@ -1,6 +1,6 @@
-# MonTag Parser - Usage Examples
+# gomontag - Examples
 
-This document provides practical examples of using the MonTag Parser library.
+Practical examples of using the gomontag library.
 
 ## Two APIs - Choose Your Pairing Strategy
 
@@ -23,7 +23,7 @@ type Product struct {
 }
 
 func main() {
-    tags, err := montag.ParseMonTags(Product{})
+    tags, err := gomontag.ParseMonTags(Product{})
     if err != nil {
         panic(err)
     }
@@ -50,7 +50,7 @@ type Product struct {
 }
 
 func main() {
-    tags, err := montag.ParseMonTagsWithFieldNames(Product{})
+    tags, err := gomontag.ParseMonTagsWithFieldNames(Product{})
     if err != nil {
         panic(err)
     }
@@ -74,11 +74,11 @@ type User struct {
 }
 
 // API 1: JSON keys
-jsonTags, _ := montag.ParseMonTags(User{})
+jsonTags, _ := gomontag.ParseMonTags(User{})
 fmt.Println(jsonTags[0].JSONKey) // "first_name"
 
 // API 2: Field names
-fieldTags, _ := montag.ParseMonTagsWithFieldNames(User{})
+fieldTags, _ := gomontag.ParseMonTagsWithFieldNames(User{})
 fmt.Println(fieldTags[0].JSONKey) // "FirstName"
 
 // Both have same MonValue
@@ -99,7 +99,7 @@ type Employee struct {
 }
 
 // Get only the values
-values, _ := montag.ListMonTags(Employee{})
+values, _ := gomontag.ListMonTags(Employee{})
 // values = ["Дугаар", "Нэр", "Албан тушаал", "Цалин"]
 
 // Use directly as CSV headers
@@ -121,7 +121,7 @@ type User struct {
     Phone string `json:"phone" mon:"Утас"`
 }
 
-tags, _ := montag.ParseMonTags(User{})
+tags, _ := gomontag.ParseMonTags(User{})
 translations := tags.ToMap()
 
 // Use for CSV headers, Excel exports, etc.
@@ -132,7 +132,7 @@ fmt.Println(translations["email"]) // "Имэйл"
 ## Finding Specific Tags
 
 ```go
-tags, _ := montag.ParseMonTags(User{})
+tags, _ := gomontag.ParseMonTags(User{})
 
 // Find by JSON key
 emailTag := tags.FindByJSONKey("email")
@@ -162,7 +162,7 @@ type Company struct {
     Active  bool    `json:"active" mon:"Идэвхитэй"`
 }
 
-tags, _ := montag.ParseMonTags(Company{})
+tags, _ := gomontag.ParseMonTags(Company{})
 
 // Filter only nested fields
 nestedTags := tags.Nested()
@@ -183,12 +183,12 @@ type Profile struct {
 }
 
 // Use forward slash instead of dot
-opts := montag.Options{
+opts := gomontag.Options{
     Separator: "/",
     TagName:   "mon",
 }
 
-tags, _ := montag.ParseMonTagsWithOptions(Profile{}, opts)
+tags, _ := gomontag.ParseMonTagsWithOptions(Profile{}, opts)
 // Results: user/name -> Хэрэглэгч/Нэр
 ```
 
@@ -201,7 +201,7 @@ type RegisterForm struct {
     Password string `json:"password" mon:"Нууц үг,required,min:8"`
 }
 
-tags, _ := montag.ParseMonTags(RegisterForm{})
+tags, _ := gomontag.ParseMonTags(RegisterForm{})
 
 for _, tag := range tags {
     fmt.Printf("%s: %s - Options: %v\n",
@@ -224,7 +224,7 @@ type Order struct {
     Quantity int      `json:"quantity" mon:"Тоо ширхэг"`
 }
 
-tags, _ := montag.ParseMonTags(Order{})
+tags, _ := gomontag.ParseMonTags(Order{})
 
 // Get only array fields
 arrayFields := tags.Arrays()
@@ -248,7 +248,7 @@ type Employee struct {
 }
 
 func GenerateCSVHeaders() []string {
-    tags, _ := montag.ParseMonTags(Employee{})
+    tags, _ := gomontag.ParseMonTags(Employee{})
     headers := make([]string, len(tags))
 
     for i, tag := range tags {
@@ -265,21 +265,21 @@ func GenerateCSVHeaders() []string {
 
 ```go
 // Handle nil input
-tags, err := montag.ParseMonTags(nil)
-if err == montag.ErrNilInput {
+tags, err := gomontag.ParseMonTags(nil)
+if err == gomontag.ErrNilInput {
     fmt.Println("Input cannot be nil")
 }
 
 // Handle non-struct input
-tags, err = montag.ParseMonTags("not a struct")
-if err == montag.ErrInvalidInput {
+tags, err = gomontag.ParseMonTags("not a struct")
+if err == gomontag.ErrInvalidInput {
     fmt.Println("Input must be a struct")
 }
 
 // Handle nil pointer
 var nilUser *User
-tags, err = montag.ParseMonTags(nilUser)
-if err == montag.ErrNilInput {
+tags, err = gomontag.ParseMonTags(nilUser)
+if err == gomontag.ErrNilInput {
     fmt.Println("Pointer is nil")
 }
 ```
@@ -287,7 +287,7 @@ if err == montag.ErrNilInput {
 ## Debugging with String()
 
 ```go
-tags, _ := montag.ParseMonTags(User{})
+tags, _ := gomontag.ParseMonTags(User{})
 
 for _, tag := range tags {
     fmt.Println(tag.String())
@@ -308,7 +308,7 @@ type APIEndpoint struct {
 }
 
 func GenerateAPIDoc(endpoint interface{}) map[string]string {
-    tags, err := montag.ParseMonTags(endpoint)
+    tags, err := gomontag.ParseMonTags(endpoint)
     if err != nil {
         return nil
     }
@@ -327,7 +327,7 @@ type ContactForm struct {
 }
 
 func BuildFormFields() []FormField {
-    tags, _ := montag.ParseMonTags(ContactForm{})
+    tags, _ := gomontag.ParseMonTags(ContactForm{})
     fields := make([]FormField, len(tags))
 
     for i, tag := range tags {

@@ -1,4 +1,4 @@
-// Copyright (c) 2025 Tech Partners Asia
+// Copyright (c) 2025 Munkherdene
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 
 // Package montag provides utilities for parsing custom struct tags.

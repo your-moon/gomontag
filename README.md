@@ -1,162 +1,61 @@
-# MonTag Parser
+# montag
 
-[![Go Version](https://img.shields.io/badge/Go-%3E%3D%201.24-blue)](https://go.dev/)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Go Reference](https://pkg.go.dev/badge/github.com/your-moon/gomontag.svg)](https://pkg.go.dev/github.com/your-moon/gomontag)
+[![Go Report Card](https://goreportcard.com/badge/github.com/your-moon/gomontag)](https://goreportcard.com/report/github.com/your-moon/gomontag)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-A lightweight Go library for parsing custom `mon` struct tags, designed to map JSON keys to Mongolian (or any custom) field names. Perfect for applications requiring multi-language support or custom field mappings.
+`montag` is a Go library for parsing custom struct tags into structured key-value pairs. It maps JSON keys (or struct field names) to localized tag values, making it useful for internationalization, localized data exports, and dynamic form generation.
 
-## Features
+## Install
 
-- 🏷️ Custom tag parsing with JSON or field name pairing
-- 🔄 Nested struct support with customizable separator
-- 📦 Array/slice detection with type information
-- 🔒 Circular reference safe
-- ⚡ Zero dependencies
-- 🛡️ Error handling (no panics)
-- 🎯 Helper methods (ToMap, Find, Filter)
-- 📊 Rich metadata (field names, types, indexes, options)
-
-## Installation
-
-```bash
-go get github.com/techpartners-asia/montag
+```
+go get github.com/your-moon/gomontag
 ```
 
-## Quick Start
-
-### API 1: Pair with JSON Tags (Recommended)
-
-```go
-package main
-
-import (
-    "fmt"
-    "github.com/techpartners-asia/montag"
-)
-
-type User struct {
-    Name  string `json:"name" mon:"Нэр"`
-    Email string `json:"email" mon:"Имэйл"`
-    Phone string `json:"phone" mon:"Утас"`
-}
-
-func main() {
-    tags, err := montag.ParseMonTags(User{})
-    if err != nil {
-        panic(err)
-    }
-
-    for _, tag := range tags {
-        fmt.Printf("%s -> %s\n", tag.JSONKey, tag.MonValue)
-    }
-    // Output:
-    // name -> Нэр (uses json tag as key)
-    // email -> Имэйл
-    // phone -> Утас
-}
-```
-
-### API 2: Pair with Struct Field Names
-
-```go
-type User struct {
-    Name  string `json:"name" mon:"Нэр"`
-    Email string `json:"email" mon:"Имэйл"`
-}
-
-tags, _ := montag.ParseMonTagsWithFieldNames(User{})
-
-for _, tag := range tags {
-    fmt.Printf("%s -> %s\n", tag.JSONKey, tag.MonValue)
-}
-// Output:
-// Name -> Нэр (uses struct field name, ignores json tag)
-// Email -> Імейл
-```
-
-### API 3: List Only Tag Values
-
-```go
-type User struct {
-    Name  string `json:"name" mon:"Нэр"`
-    Email string `json:"email" mon:"Имэйл"`
-    Phone string `json:"phone" mon:"Утас"`
-}
-
-values, _ := montag.ListMonTags(User{})
-// values = ["Нэр", "Имэйл", "Утас"]
-
-// Perfect for CSV headers, dropdown labels, etc.
-```
+Requires Go 1.24+
 
 ## Usage
 
-### Three APIs to Choose From
-
-The library provides **3 APIs** for different use cases:
-
-**1. `ParseMonTags()`** - Pairs mon tags with JSON keys
-
-- Uses `json` tag value as the key
-- Falls back to field name if no `json` tag
-- Best for JSON APIs, REST endpoints, database columns
-
-**2. `ParseMonTagsWithFieldNames()`** - Pairs mon tags with struct field names
-
-- Always uses Go struct field name as the key
-- Ignores `json` tags completely
-- Best for internal operations, direct struct mapping
-
-**3. `ListMonTags()`** - Returns only tag values
-
-- Simple string slice of mon values
-- No keys, no metadata, just localized values
-- Best for CSV headers, dropdown labels, quick listings
-
-### Basic Struct
-
-```go
-type Product struct {
-    Name  string  `json:"name" mon:"Нэр"`
-    Price float64 `json:"price" mon:"Үнэ"`
-}
-
-// API 1: With JSON tags
-tags, _ := montag.ParseMonTags(Product{})
-// [{JSONKey: "name", MonValue: "Нэр"}, {JSONKey: "price", MonValue: "Үнэ"}]
-
-// API 2: With field names
-tags, _ := montag.ParseMonTagsWithFieldNames(Product{})
-// [{JSONKey: "Name", MonValue: "Нэр"}, {JSONKey: "Price", MonValue: "Үнэ"}]
-```
-
-### Without JSON Tags
-
-```go
-type Product struct {
-    Name  string `mon:"Нэр"`
-    Price float64 `mon:"Үнэ"`
-}
-
-// Both APIs work the same without JSON tags
-tags, _ := montag.ParseMonTags(Product{})
-// [{JSONKey: "Name", MonValue: "Нэр"}, {JSONKey: "Price", MonValue: "Үнэ"}]
-```
-
-### Tag Options
+Define structs with `mon` tags alongside your existing `json` tags:
 
 ```go
 type User struct {
-    Name  string `json:"name" mon:"Нэр,required"`
-    Email string `json:"email" mon:"Имэйл,required,trim"`
+    Name  string `json:"name" mon:"Нэр"`
+    Email string `json:"email" mon:"Имэйл"`
+    Phone string `json:"phone" mon:"Утас"`
 }
-
-tags, _ := montag.ParseMonTags(User{})
-// tags[0].Options = ["required"]
-// tags[1].Options = ["required", "trim"]
 ```
 
-### Nested Structures
+### ParseMonTags
+
+Pairs `mon` values with JSON keys. Falls back to the struct field name when no `json` tag is present.
+
+```go
+tags, err := montag.ParseMonTags(User{})
+// [{JSONKey:"name", MonValue:"Нэр"}, {JSONKey:"email", MonValue:"Имэйл"}, ...]
+```
+
+### ParseMonTagsWithFieldNames
+
+Pairs `mon` values with Go struct field names, ignoring `json` tags entirely.
+
+```go
+tags, err := montag.ParseMonTagsWithFieldNames(User{})
+// [{JSONKey:"Name", MonValue:"Нэр"}, {JSONKey:"Email", MonValue:"Имэйл"}, ...]
+```
+
+### ListMonTags
+
+Returns only the tag values as a flat string slice.
+
+```go
+values, err := montag.ListMonTags(User{})
+// ["Нэр", "Имэйл", "Утас"]
+```
+
+### Nested structs
+
+Nested structs are flattened with a configurable separator (default `.`):
 
 ```go
 type Address struct {
@@ -170,271 +69,138 @@ type Profile struct {
 }
 
 tags, _ := montag.ParseMonTags(Profile{})
-// Returns:
-// [{JSONKey: "name", MonValue: "Нэр"},
-//  {JSONKey: "address.street", MonValue: "Хаяг.гудамж"},
-//  {JSONKey: "address.city", MonValue: "Хаяг.хот"}]
+// address.street -> Хаяг.гудамж
+// address.city   -> Хаяг.хот
 ```
 
-### Custom Options
+### Tag options
+
+Options after a comma are captured in `MonTag.Options`:
 
 ```go
-// Custom separator
+type Form struct {
+    Name  string `json:"name" mon:"Нэр,required"`
+    Email string `json:"email" mon:"Имэйл,required,email"`
+}
+
+tags, _ := montag.ParseMonTags(Form{})
+// tags[0].Options = ["required"]
+// tags[1].Options = ["required", "email"]
+```
+
+### Custom options
+
+```go
 opts := montag.Options{
     Separator: "/",
     TagName:   "mon",
 }
 tags, _ := montag.ParseMonTagsWithOptions(Profile{}, opts)
-// Returns: [{JSONKey: "address/street", ...}]
+// address/street -> Хаяг/гудамж
 ```
 
-### Array/Slice Fields
+### Helper methods
+
+`MonTags` provides methods for common operations:
 
 ```go
-type Order struct {
-    Items []string `json:"items" mon:"Бараанууд"`
-}
-
-tags, _ := montag.ParseMonTags(Order{})
-// Returns: [{JSONKey: "items", MonValue: "Бараанууд", IsArray: true, ArrayType: <string type>}]
-```
-
-### Helper Methods
-
-```go
-type User struct {
-    Name  string `json:"name" mon:"Нэр"`
-    Email string `json:"email" mon:"Имэйл"`
-}
-
 tags, _ := montag.ParseMonTags(User{})
 
-// Convert to map
-m := tags.ToMap()
-// m = {"name": "Нэр", "email": "Имэйл"}
-
-// Find by JSON key
-tag := tags.FindByJSONKey("email")
-// tag.MonValue = "Имэйл"
-
-// Find by mon value
-tag = tags.FindByMonValue("Нэр")
-// tag.JSONKey = "name"
-
-// Filter arrays only
-arrays := tags.Arrays()
-
-// Filter primitives only
-primitives := tags.Primitives()
-
-// Filter nested fields only
-nested := tags.Nested()
+tags.ToMap()              // map[string]string{"name":"Нэр", "email":"Имэйл", ...}
+tags.FindByJSONKey("email") // *MonTag
+tags.FindByMonValue("Нэр")  // *MonTag
+tags.Arrays()             // fields that are slices/arrays
+tags.Primitives()         // non-array, non-nested fields
+tags.Nested()             // fields from nested structs
 ```
 
-### Skipping Fields
+### Skipping fields
 
 ```go
 type User struct {
     Name     string `json:"name" mon:"Нэр"`
-    Password string `json:"password" mon:"-"`          // Skipped
-    Internal string `json:"internal"`                   // Skipped (no mon tag)
+    Password string `json:"password" mon:"-"`    // skipped
+    Internal string `json:"internal"`             // skipped (no mon tag)
 }
-
-tags, _ := montag.ParseMonTags(User{})
-// Returns: [{JSONKey: "name", MonValue: "Нэр"}]
 ```
 
-### Error Handling
+### Error handling
 
 ```go
-tags, err := montag.ParseMonTags(nil)
-// err = montag.ErrNilInput
-
-tags, err := montag.ParseMonTags("not a struct")
-// err = montag.ErrInvalidInput
-
-tags, err := montag.ParseMonTags(User{})
-// err = nil, tags contains results
+_, err := montag.ParseMonTags(nil)            // montag.ErrNilInput
+_, err := montag.ParseMonTags("not a struct") // montag.ErrInvalidInput
 ```
 
-## API Reference
+## API
 
 ### Types
 
-#### MonTag
-
 ```go
 type MonTag struct {
-    JSONKey    string        // JSON field key
-    MonValue   string        // Mongolian/custom value from mon tag
-    FieldName  string        // Original struct field name
-    FieldType  reflect.Type  // Full type information
-    FieldIndex int           // Position in struct
-    IsArray    bool          // True if field is array/slice
-    ArrayType  reflect.Type  // Element type (if IsArray is true)
-    Options    []string      // Tag options (e.g., ["required", "trim"])
+    JSONKey    string
+    MonValue   string
+    FieldName  string
+    FieldType  reflect.Type
+    FieldIndex int
+    IsArray    bool
+    ArrayType  reflect.Type
+    Options    []string
 }
-```
 
-#### MonTags
-
-```go
 type MonTags []MonTag
 
-// Methods
-func (tags MonTags) ToMap() map[string]string
-func (tags MonTags) FindByJSONKey(key string) *MonTag
-func (tags MonTags) FindByMonValue(value string) *MonTag
-func (tags MonTags) Arrays() MonTags
-func (tags MonTags) Primitives() MonTags
-func (tags MonTags) Nested() MonTags
-```
-
-#### Options
-
-```go
 type Options struct {
-    Separator      string  // Default: "."
-    TagName        string  // Default: "mon"
-    UseJSONKey     bool    // If true, use json tag; if false, use field name
-    FallbackToName bool    // If true, fall back to field name when json tag missing
+    Separator      string // default: "."
+    TagName        string // default: "mon"
+    UseJSONKey     bool
+    FallbackToName bool
 }
 ```
 
 ### Functions
 
-#### ParseMonTags
+| Function | Description |
+|---|---|
+| `ParseMonTags(s any) (MonTags, error)` | Parse with JSON key pairing |
+| `ParseMonTagsWithFieldNames(s any) (MonTags, error)` | Parse with field name pairing |
+| `ListMonTags(s any) ([]string, error)` | Extract tag values only |
+| `ParseMonTagsWithOptions(s any, opts Options) (MonTags, error)` | Parse with custom options |
+| `DefaultOptions() Options` | Returns default options (JSON key mode) |
+| `FieldNameOptions() Options` | Returns field name mode options |
 
-```go
-func ParseMonTags(s interface{}) (MonTags, error)
-```
+### Tag rules
 
-**API 1**: Parses `mon` tags paired with JSON keys.
+| Tag | Behavior |
+|---|---|
+| `mon:"value"` | Mapped to the tag value |
+| `mon:"-"` | Field is skipped |
+| `mon:""` | Field is skipped |
+| No `mon` tag | Field is skipped |
+| `json:"-"` | Field is skipped |
 
-Uses `json` tag as key, falls back to field name if missing.
+## Use cases
 
-**Returns:**
-
-- MonTags collection with helper methods
-- Error if input is invalid (ErrNilInput, ErrInvalidInput)
-
-#### ParseMonTagsWithFieldNames
-
-```go
-func ParseMonTagsWithFieldNames(s interface{}) (MonTags, error)
-```
-
-**API 2**: Parses `mon` tags paired with struct field names.
-
-Always uses struct field name as key, ignores `json` tags.
-
-**Returns:**
-
-- MonTags collection with helper methods
-- Error if input is invalid
-
-#### ListMonTags
-
-```go
-func ListMonTags(s interface{}) ([]string, error)
-```
-
-**API 3**: Extracts only mon tag values as a simple string slice.
-
-Returns just the localized values without keys or metadata.
-
-**Returns:**
-
-- String slice of mon values in field order
-- Error if input is invalid
-
-**Use case:** CSV headers, dropdown options, quick listings
-
-#### ParseMonTagsWithOptions
-
-```go
-func ParseMonTagsWithOptions(s interface{}, opts Options) (MonTags, error)
-```
-
-Parses tags with custom options (separator, tag name, key source).
-
-#### DefaultOptions
-
-```go
-func DefaultOptions() Options
-```
-
-Returns default parsing options (uses JSON keys).
-
-#### FieldNameOptions
-
-```go
-func FieldNameOptions() Options
-```
-
-Returns options for field name mode (ignores JSON tags)
-
-## Tag Rules
-
-| Tag           | Behavior               | Example                 |
-| ------------- | ---------------------- | ----------------------- |
-| `mon:"value"` | Maps to custom value   | `mon:"Нэр"`             |
-| `mon:"-"`     | Skips field            | Won't appear in results |
-| `mon:""`      | Empty tag, skips field | Won't appear in results |
-| No `mon` tag  | Skips field            | Won't appear in results |
-| `json:"-"`    | Skips field            | Won't appear in results |
-
-## Use Cases
-
-- **Internationalization (i18n)** - Map struct fields to translated field names
-- **Data Export** - Generate localized CSV/Excel headers
-- **API Documentation** - Create multi-language API documentation
-- **Form Generation** - Build forms with localized labels
-- **Database Mapping** - Map JSON fields to localized database columns
+- **i18n** — map struct fields to translated names for multilingual APIs
+- **Data export** — generate localized CSV or Excel column headers
+- **Form generation** — build UI forms with localized labels from struct definitions
+- **Documentation** — produce field-level docs in any language
 
 ## Testing
 
-Run the test suite:
-
-```bash
-go test -v
 ```
-
-Run benchmarks:
-
-```bash
+go test ./...
 go test -bench=.
 ```
 
-## Performance
-
-MonTag Parser is designed for efficiency with pre-allocated memory and optimized reflection:
-
-```
-BenchmarkParseMonTags-8           500000    2400 ns/op
-BenchmarkParseMonTagsPointer-8    500000    2450 ns/op
-```
-
-Test coverage: **93%+**
-
 ## Contributing
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+Contributions are welcome. Please open an issue to discuss larger changes before submitting a PR.
 
 1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+2. Create a feature branch
+3. Commit your changes
+4. Open a pull request
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## Acknowledgments
-
-Built with ❤️ for the Go community by [Tech Partners Asia](https://github.com/techpartners-asia)
-
----
-
-**Questions?** Open an issue or reach out to the maintainers.
+MIT License. See [LICENSE](LICENSE) for details.

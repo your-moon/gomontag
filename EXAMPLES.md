@@ -13,7 +13,7 @@ package main
 
 import (
     "fmt"
-    "github.com/techpartners-asia/montag"
+    "github.com/your-moon/gomontag"
 )
 
 type Product struct {
